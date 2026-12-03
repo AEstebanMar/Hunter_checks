@@ -89,14 +89,13 @@ func_ora_[JobRegExp:library_sizes_:-]){
 
 coRmiT){
 	source ~/software/inits/init_Hunter_dev
-	rm temp.RData
-	# ln -s $data_dir/temp.RData ./
+	rm cache_results.RData
 	ADD_OPT_CORR=`echo "$add_opt_corr" | tr ':' ' ' | tr ";" ","`
 	?
 	coRmiT.R --strategies "$strats" -r $rnaseq_input_path \
 			 -m $mirnaseq_input_path --organism $organism \
 			 -R miRNA_target.html -M $Multimir_path \
-			 -c "'"$CORR_THRS"'" -u 2 -T -o results $ADD_OPT_CORR
+			 -c "'"$CORR_THRS"'" -u 2 -T -o results $ADD_OPT_CORR --save_cache
 	add_annotation.R -i $mirnaseq_input_path/Common_results/hunter_results_table.txt -o results_annotation.txt -m --column "rownames" -I "MIMAT"
 	task_check: -c "[[ $(wc -l < results/target_results_table.txt) -gt 20 ]]"
 }
@@ -120,6 +119,7 @@ add_annotation_[miRNA;RNA]){
 
 clust2enrich){
 	source ~/software/inits/init_Hunter_dev
+	rm ./functional_results/cache_results.RData
 	?
 	clusters_to_enrichment.R -i $data_dir'/clusters_aggregated.txt' -w 3 -o functional_results -f BP,MF -k ENSEMBL -O "Human" --size_item 0.1 --size_category 0.5 --size_edge 0.1 --hilight "ATPase binding" --hilight_alpha 0.7 --node_label "category"
 	task_check: -c "[[ $(wc -l < functional_results/enr_cls_MF.csv) -gt 50 ]] && [ -s functional_results/clusters_func_report.html ]"
